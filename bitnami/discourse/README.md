@@ -66,7 +66,7 @@ The following section describes how to configure the application
 
 You can mount your configuration files to the `/opt/bitnami/discourse/mounted-conf` directory. Make sure that your configuration files follow the standardized names used by Discourse. Some of the most common files include:
 
-- `discourse.conf`
+- `discourse.conf` (Discourse no longer supports this file since 2026.12.0, so its settings are migrated to `DISCOURSE_<SETTING>` environment variables when the container starts)
 - `database.yml`
 - `site_settings.yml`
 
@@ -78,60 +78,62 @@ The following tables list the main variables you can set.
 
 #### Customizable environment variables
 
-| Name                                   | Description                                                                                                                     | Default Value                           |
-|----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------|
-| `DISCOURSE_DATA_TO_PERSIST`            | Files to persist relative to the Discourse installation directory. To provide multiple values, separate them with a whitespace. | `plugins public/backups public/uploads` |
-| `DISCOURSE_ENABLE_HTTPS`               | Whether to enable HTTPS for Discourse by default.                                                                               | `no`                                    |
-| `DISCOURSE_EXTERNAL_HTTP_PORT_NUMBER`  | External HTTP port for Discourse.                                                                                               | `80`                                    |
-| `DISCOURSE_EXTERNAL_HTTPS_PORT_NUMBER` | External HTTPS port for Discourse.                                                                                              | `443`                                   |
-| `DISCOURSE_HOST`                       | Discourse host name.                                                                                                            | `www.example.com`                       |
-| `DISCOURSE_PORT_NUMBER`                | Port number in which Discourse will run.                                                                                        | `3000`                                  |
-| `DISCOURSE_SKIP_BOOTSTRAP`             | Whether to perform initial bootstrapping for the application.                                                                   | `nil`                                   |
-| `DISCOURSE_SITE_NAME`                  | Discourse site name.                                                                                                            | `My site!`                              |
-| `DISCOURSE_ENV`                        | Discourse environment mode. Allowed values: *development*, *production*, *test*.                                                | `production`                            |
-| `DISCOURSE_PRECOMPILE_ASSETS`          | Whether to precompile assets during the initialization. Required when installing plugins.                                       | `yes`                                   |
-| `DISCOURSE_ENABLE_CONF_PERSISTENCE`    | Whether to enable persistence of the Discourse `discourse.conf` configuration file.                                             | `no`                                    |
-| `DISCOURSE_EXTRA_CONF_CONTENT`         | Extra configuration to append to the `discourse.conf` configuration file.                                                       | `yes`                                   |
-| `DISCOURSE_PASSENGER_SPAWN_METHOD`     | Passenger method used for spawning application processes. Valid values: direct, smart.                                          | `direct`                                |
-| `DISCOURSE_PASSENGER_EXTRA_FLAGS`      | Extra flags to pass to the Passenger start command.                                                                             | `nil`                                   |
-| `DISCOURSE_USERNAME`                   | Discourse user name.                                                                                                            | `user`                                  |
-| `DISCOURSE_PASSWORD`                   | Discourse user password.                                                                                                        | `nil`                                   |
-| `DISCOURSE_EMAIL`                      | Discourse user e-mail address.                                                                                                  | `user@example.com`                      |
-| `DISCOURSE_FIRST_NAME`                 | Discourse user first name.                                                                                                      | `UserName`                              |
-| `DISCOURSE_LAST_NAME`                  | Discourse user last name.                                                                                                       | `LastName`                              |
-| `DISCOURSE_SMTP_HOST`                  | Discourse SMTP server host.                                                                                                     | `nil`                                   |
-| `DISCOURSE_SMTP_PORT_NUMBER`           | Discourse SMTP server port number.                                                                                              | `nil`                                   |
-| `DISCOURSE_SMTP_USER`                  | Discourse SMTP server user.                                                                                                     | `nil`                                   |
-| `DISCOURSE_SMTP_PASSWORD`              | Discourse SMTP server user password.                                                                                            | `nil`                                   |
-| `DISCOURSE_SMTP_PROTOCOL`              | Discourse SMTP server protocol to use.                                                                                          | `nil`                                   |
-| `DISCOURSE_SMTP_AUTH`                  | Discourse SMTP authentication method. Allowed values: *login*, *plain*, *cram_md5*.                                             | `login`                                 |
-| `DISCOURSE_SMTP_OPEN_TIMEOUT`          | Discourse `smtp_open_timeout` configuration override.                                                                           | `nil`                                   |
-| `DISCOURSE_SMTP_READ_TIMEOUT`          | Discourse `smtp_read_timeout` configuration override.                                                                           | `nil`                                   |
-| `DISCOURSE_DATABASE_HOST`              | Database server host.                                                                                                           | `$DISCOURSE_DEFAULT_DATABASE_HOST`      |
-| `DISCOURSE_DATABASE_PORT_NUMBER`       | Database server port.                                                                                                           | `5432`                                  |
-| `DISCOURSE_DATABASE_NAME`              | Database name.                                                                                                                  | `bitnami_discourse`                     |
-| `DISCOURSE_DATABASE_USER`              | Database user name.                                                                                                             | `bn_discourse`                          |
-| `DISCOURSE_DATABASE_PASSWORD`          | Database user password.                                                                                                         | `nil`                                   |
-| `DISCOURSE_DB_BACKUP_HOST`             | Database backup server host.                                                                                                    | `$DISCOURSE_DATABASE_HOST`              |
-| `DISCOURSE_DB_BACKUP_PORT`             | Database backup server port.                                                                                                    | `$DISCOURSE_DATABASE_PORT_NUMBER`       |
-| `DISCOURSE_REDIS_HOST`                 | Redis(R) server host.                                                                                                           | `$DISCOURSE_DEFAULT_REDIS_HOST`         |
-| `DISCOURSE_REDIS_PORT_NUMBER`          | Redis(R) server port.                                                                                                           | `6379`                                  |
-| `DISCOURSE_REDIS_PASSWORD`             | Redis(R) user password.                                                                                                         | `nil`                                   |
-| `DISCOURSE_REDIS_USE_SSL`              | Whether to enable SSL for Redis(R).                                                                                             | `no`                                    |
-| `DISCOURSE_REDIS_DB`                   | Redis(R) database number.                                                                                                       | `0`                                     |
+| Name                                     | Description                                                                                                                                                       | Default Value                           |
+|------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------|
+| `DISCOURSE_DATA_TO_PERSIST`              | Files to persist relative to the Discourse installation directory. To provide multiple values, separate them with a whitespace.                                   | `plugins public/backups public/uploads` |
+| `DISCOURSE_ENABLE_HTTPS`                 | Whether to enable HTTPS for Discourse by default.                                                                                                                 | `no`                                    |
+| `DISCOURSE_EXTERNAL_HTTP_PORT_NUMBER`    | External HTTP port for Discourse.                                                                                                                                 | `80`                                    |
+| `DISCOURSE_EXTERNAL_HTTPS_PORT_NUMBER`   | External HTTPS port for Discourse.                                                                                                                                | `443`                                   |
+| `DISCOURSE_HOST`                         | Discourse host name.                                                                                                                                              | `www.example.com`                       |
+| `DISCOURSE_PORT_NUMBER`                  | Port number in which Discourse will run.                                                                                                                          | `3000`                                  |
+| `DISCOURSE_SKIP_BOOTSTRAP`               | Whether to perform initial bootstrapping for the application.                                                                                                     | `nil`                                   |
+| `DISCOURSE_SITE_NAME`                    | Discourse site name.                                                                                                                                              | `My site!`                              |
+| `DISCOURSE_ENV`                          | Discourse environment mode. Allowed values: *development*, *production*, *test*.                                                                                  | `production`                            |
+| `DISCOURSE_PRECOMPILE_ASSETS`            | Whether to precompile assets during the initialization. Required when installing plugins.                                                                         | `yes`                                   |
+| `DISCOURSE_ENABLE_VIPS_IMAGE_PROCESSING` | Whether to process images with libvips instead of ImageMagick. Disabled by default since libvips is not included in the image. Allowed values: *true*, *false*.   | `false`                                 |
+| `DISCOURSE_ENABLE_CONF_PERSISTENCE`      | Whether to enable persistence of the Discourse configuration file.                                                                                                | `no`                                    |
+| `DISCOURSE_EXTRA_CONF_CONTENT`           | Extra configuration, as `key = value` lines, to append to the Discourse configuration file. Each setting is exported as a `DISCOURSE_<KEY>` environment variable. | `yes`                                   |
+| `DISCOURSE_PASSENGER_SPAWN_METHOD`       | Passenger method used for spawning application processes. Valid values: direct, smart.                                                                            | `direct`                                |
+| `DISCOURSE_PASSENGER_EXTRA_FLAGS`        | Extra flags to pass to the Passenger start command.                                                                                                               | `nil`                                   |
+| `DISCOURSE_USERNAME`                     | Discourse user name.                                                                                                                                              | `user`                                  |
+| `DISCOURSE_PASSWORD`                     | Discourse user password.                                                                                                                                          | `nil`                                   |
+| `DISCOURSE_EMAIL`                        | Discourse user e-mail address.                                                                                                                                    | `user@example.com`                      |
+| `DISCOURSE_FIRST_NAME`                   | Discourse user first name.                                                                                                                                        | `UserName`                              |
+| `DISCOURSE_LAST_NAME`                    | Discourse user last name.                                                                                                                                         | `LastName`                              |
+| `DISCOURSE_SMTP_HOST`                    | Discourse SMTP server host.                                                                                                                                       | `nil`                                   |
+| `DISCOURSE_SMTP_PORT_NUMBER`             | Discourse SMTP server port number.                                                                                                                                | `nil`                                   |
+| `DISCOURSE_SMTP_USER`                    | Discourse SMTP server user.                                                                                                                                       | `nil`                                   |
+| `DISCOURSE_SMTP_PASSWORD`                | Discourse SMTP server user password.                                                                                                                              | `nil`                                   |
+| `DISCOURSE_SMTP_PROTOCOL`                | Discourse SMTP server protocol to use.                                                                                                                            | `nil`                                   |
+| `DISCOURSE_SMTP_AUTH`                    | Discourse SMTP authentication method. Allowed values: *login*, *plain*, *cram_md5*.                                                                               | `login`                                 |
+| `DISCOURSE_SMTP_OPEN_TIMEOUT`            | Discourse `smtp_open_timeout` configuration override.                                                                                                             | `nil`                                   |
+| `DISCOURSE_SMTP_READ_TIMEOUT`            | Discourse `smtp_read_timeout` configuration override.                                                                                                             | `nil`                                   |
+| `DISCOURSE_DATABASE_HOST`                | Database server host.                                                                                                                                             | `$DISCOURSE_DEFAULT_DATABASE_HOST`      |
+| `DISCOURSE_DATABASE_PORT_NUMBER`         | Database server port.                                                                                                                                             | `5432`                                  |
+| `DISCOURSE_DATABASE_NAME`                | Database name.                                                                                                                                                    | `bitnami_discourse`                     |
+| `DISCOURSE_DATABASE_USER`                | Database user name.                                                                                                                                               | `bn_discourse`                          |
+| `DISCOURSE_DATABASE_PASSWORD`            | Database user password.                                                                                                                                           | `nil`                                   |
+| `DISCOURSE_DB_BACKUP_HOST`               | Database backup server host.                                                                                                                                      | `$DISCOURSE_DATABASE_HOST`              |
+| `DISCOURSE_DB_BACKUP_PORT`               | Database backup server port.                                                                                                                                      | `$DISCOURSE_DATABASE_PORT_NUMBER`       |
+| `DISCOURSE_REDIS_HOST`                   | Redis(R) server host.                                                                                                                                             | `$DISCOURSE_DEFAULT_REDIS_HOST`         |
+| `DISCOURSE_REDIS_PORT_NUMBER`            | Redis(R) server port.                                                                                                                                             | `6379`                                  |
+| `DISCOURSE_REDIS_PASSWORD`               | Redis(R) user password.                                                                                                                                           | `nil`                                   |
+| `DISCOURSE_REDIS_USE_SSL`                | Whether to enable SSL for Redis(R).                                                                                                                               | `no`                                    |
+| `DISCOURSE_REDIS_DB`                     | Redis(R) database number.                                                                                                                                         | `0`                                     |
 
 #### Read-only environment variables
 
-| Name                              | Description                                          | Value                                         |
-|-----------------------------------|------------------------------------------------------|-----------------------------------------------|
-| `DISCOURSE_BASE_DIR`              | Discourse installation directory.                    | `${BITNAMI_ROOT_DIR}/discourse`               |
-| `DISCOURSE_CONF_FILE`             | Configuration file for Discourse.                    | `${DISCOURSE_BASE_DIR}/config/discourse.conf` |
-| `YARN_CACHE_FOLDER`               | Yarn cache folder                                    | `${DISCOURSE_BASE_DIR}/tmp/cache`             |
-| `DISCOURSE_VOLUME_DIR`            | Discourse directory for mounted configuration files. | `${BITNAMI_VOLUME_DIR}/discourse`             |
-| `DISCOURSE_DAEMON_USER`           | Discourse system user.                               | `discourse`                                   |
-| `DISCOURSE_DAEMON_GROUP`          | Discourse system group.                              | `discourse`                                   |
-| `DISCOURSE_DEFAULT_DATABASE_HOST` | Default database server host.                        | `postgresql`                                  |
-| `DISCOURSE_DEFAULT_REDIS_HOST`    | Default Redis(R) server host.                        | `redis`                                       |
+| Name                              | Description                                                                                       | Value                                                 |
+|-----------------------------------|---------------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| `DISCOURSE_BASE_DIR`              | Discourse installation directory.                                                                 | `${BITNAMI_ROOT_DIR}/discourse`                       |
+| `DISCOURSE_CONF_DIR`              | Directory with the configuration files of Discourse.                                              | `${DISCOURSE_BASE_DIR}/config`                        |
+| `DISCOURSE_CONF_FILE`             | Configuration file for Discourse. Its settings are exported as DISCOURSE_* environment variables. | `${DISCOURSE_BASE_DIR}/config/bitnami-discourse.conf` |
+| `YARN_CACHE_FOLDER`               | Yarn cache folder                                                                                 | `${DISCOURSE_BASE_DIR}/tmp/cache`                     |
+| `DISCOURSE_VOLUME_DIR`            | Discourse directory for mounted configuration files.                                              | `${BITNAMI_VOLUME_DIR}/discourse`                     |
+| `DISCOURSE_DAEMON_USER`           | Discourse system user.                                                                            | `discourse`                                           |
+| `DISCOURSE_DAEMON_GROUP`          | Discourse system group.                                                                           | `discourse`                                           |
+| `DISCOURSE_DEFAULT_DATABASE_HOST` | Default database server host.                                                                     | `postgresql`                                          |
+| `DISCOURSE_DEFAULT_REDIS_HOST`    | Default Redis(R) server host.                                                                     | `redis`                                               |
 
 #### Examples
 
