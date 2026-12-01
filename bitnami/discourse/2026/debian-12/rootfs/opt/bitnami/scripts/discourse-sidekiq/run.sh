@@ -17,6 +17,9 @@ set -o pipefail
 . /opt/bitnami/scripts/liblog.sh
 . /opt/bitnami/scripts/libdiscourse.sh
 
+# Discourse only reads its settings from DISCOURSE_* environment variables
+discourse_export_conf_env
+
 cd "$DISCOURSE_BASE_DIR"
 
 # Based on https://github.com/discourse/discourse/blob/master/bin/docker/sidekiq

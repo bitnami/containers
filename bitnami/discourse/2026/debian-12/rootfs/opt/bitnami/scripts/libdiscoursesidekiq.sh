@@ -40,7 +40,8 @@ discourse_sidekiq_initialize() {
 
     if ! is_dir_empty "${DISCOURSE_BASE_DIR}/mounted-conf"; then
         info "Detected mounted configuration files, copying to Discourse config directory"
-        cp -r "${DISCOURSE_BASE_DIR}/mounted-conf/"* "$DISCOURSE_CONF_DIR"
+        # Dereference symlinks, since files mounted from Kubernetes ConfigMaps/Secrets are symlinks that would be broken once copied
+        cp -rL "${DISCOURSE_BASE_DIR}/mounted-conf/"* "$DISCOURSE_CONF_DIR"
     fi
 
     if is_file_writable "$DISCOURSE_CONF_FILE"; then
@@ -49,6 +50,8 @@ discourse_sidekiq_initialize() {
             # Avoid restarts causing config file recreation due to symlink still being present
             rm -f "$DISCOURSE_CONF_FILE"
         fi
+        # Discourse does not support the legacy 'config/discourse.conf' file (i.e. when mounted by the user)
+        discourse_migrate_legacy_conf_file
         info "Creating Discourse configuration file"
         discourse_create_conf_file
     fi

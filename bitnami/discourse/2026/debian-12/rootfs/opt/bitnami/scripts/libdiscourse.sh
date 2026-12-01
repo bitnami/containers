@@ -144,7 +144,8 @@ discourse_initialize() {
 
     if ! is_dir_empty "${DISCOURSE_BASE_DIR}/mounted-conf"; then
         info "Detected mounted configuration files, copying to Discourse config directory"
-        cp -r "${DISCOURSE_BASE_DIR}/mounted-conf/"* "$DISCOURSE_CONF_DIR"
+        # Dereference symlinks, since files mounted from Kubernetes ConfigMaps/Secrets are symlinks that would be broken once copied
+        cp -rL "${DISCOURSE_BASE_DIR}/mounted-conf/"* "$DISCOURSE_CONF_DIR"
     fi
 
     if is_file_writable "$DISCOURSE_CONF_FILE"; then
@@ -153,12 +154,14 @@ discourse_initialize() {
             # Avoid restarts causing config file recreation due to symlink still being present
             rm -f "$DISCOURSE_CONF_FILE"
         fi
+        # Discourse does not support the legacy 'config/discourse.conf' file (i.e. when mounted by the user)
+        discourse_migrate_legacy_conf_file
         info "Creating Discourse configuration file"
         discourse_create_conf_file
     fi
 
     # Delete packageManger directive from package.json file to avoid download an old pnpm version
-    remove_in_file "${DISCOURSE_BASE_DIR}/package.json" 'packageManager' false
+    discourse_remove_package_manager
 
     # Check if Discourse has already been initialized and persisted in a previous run
     local -r app_name="discourse"
@@ -288,6 +291,118 @@ discourse_create_conf_file() {
 }
 
 ########################
+# Migrate the settings of the legacy 'config/discourse.conf' file (i.e. mounted by the user) to the Discourse configuration file
+# Discourse 2026.12.0 and later refuses to start when 'config/discourse.conf' exists, so its settings are moved
+# to DISCOURSE_CONF_FILE (which is exported as DISCOURSE_* variables) and the legacy file is removed
+# Globals:
+#   DISCOURSE_*
+# Arguments:
+#   None
+# Returns:
+#   None
+#########################
+discourse_migrate_legacy_conf_file() {
+    local -r legacy_conf_file="${DISCOURSE_BASE_DIR}/config/discourse.conf"
+    local tmp_file
+
+    # It may also be a symlink, i.e. to a file in a persisted volume
+    if [[ ! -e "$legacy_conf_file" && ! -L "$legacy_conf_file" ]]; then
+        return 0
+    fi
+    if ! is_file_writable "$DISCOURSE_CONF_FILE"; then
+        warn "The legacy configuration file ${legacy_conf_file} is not supported by Discourse, but it cannot be migrated because ${DISCOURSE_CONF_FILE} is not writable"
+        return 0
+    fi
+
+    if [[ -f "$legacy_conf_file" ]]; then
+        warn "The configuration file ${legacy_conf_file} is not supported by Discourse. Its settings will be migrated to ${DISCOURSE_CONF_FILE} and the file will be removed"
+        tmp_file="$(mktemp)"
+        # Legacy settings go first so the ones generated from environment variables take precedence over them
+        cat "$legacy_conf_file" > "$tmp_file"
+        if [[ -f "$DISCOURSE_CONF_FILE" ]]; then
+            cat "$DISCOURSE_CONF_FILE" >> "$tmp_file"
+        fi
+        cat "$tmp_file" > "$DISCOURSE_CONF_FILE"
+        rm -f "$tmp_file"
+    else
+        warn "The configuration file ${legacy_conf_file} is not supported by Discourse and cannot be read (it is not a regular file, i.e. it is a broken symlink). Its settings will be ignored and the file will be removed"
+    fi
+    rm -f "$legacy_conf_file"
+}
+
+########################
+# Export the settings of the Discourse configuration file as DISCOURSE_* environment variables
+# Discourse 2026.12.0 and later does not read configuration files, only DISCOURSE_<SETTING> environment variables
+# (i.e. 'db_host = foo' in the file is exported as DISCOURSE_DB_HOST=foo)
+# Lines must have the format 'key = value', optionally quoting the value. Empty values and comments are skipped
+# Globals:
+#   DISCOURSE_*
+# Arguments:
+#   None
+# Returns:
+#   None
+#########################
+discourse_export_conf_env() {
+    local line key value
+
+    # The legacy file would prevent Discourse from starting, i.e. if it was restored by an old persisted volume
+    discourse_migrate_legacy_conf_file
+
+    # This Bitnami variable is also a Discourse setting, which would be seen as enabled with any non-empty value (i.e. 'no')
+    # Its value is only exported again from the configuration file when SSL is enabled
+    unset DISCOURSE_REDIS_USE_SSL
+
+    [[ -f "$DISCOURSE_CONF_FILE" ]] || return 0
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line%$'\r'}"
+        if [[ "$line" =~ ^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=[[:space:]]*(.*)$ ]]; then
+            key="${BASH_REMATCH[1]}"
+            value="${BASH_REMATCH[2]}"
+            # Trim trailing whitespaces, and remove the quotes (if any)
+            value="${value%"${value##*[![:space:]]}"}"
+            if [[ "$value" =~ ^\"(.*)\"$ || "$value" =~ ^\'(.*)\'$ ]]; then
+                value="${BASH_REMATCH[1]}"
+            fi
+            # Discourse does not apply default values to empty variables, so they must not be exported
+            is_empty_value "$value" && continue
+            export "DISCOURSE_${key^^}=${value}"
+        fi
+    done < "$DISCOURSE_CONF_FILE"
+}
+
+########################
+# Remove the 'packageManager' directive from the Discourse package.json file, to avoid downloading a different pnpm version
+# It is skipped for Discourse versions with 'script/assemble_ember_build.rb': they reuse the ember build created at compilation
+# time only if the hash of package.json is unchanged, so editing it would force a full rebuild (requiring pnpm and network
+# access) every time the container starts, and fail due to the pnpm version it declares
+# The JSON is edited instead of deleting the line, since that leaves a trailing comma (invalid JSON) when
+# 'packageManager' is the last property
+# Globals:
+#   DISCOURSE_*
+# Arguments:
+#   None
+# Returns:
+#   None
+#########################
+discourse_remove_package_manager() {
+    local -r package_json="${DISCOURSE_BASE_DIR}/package.json"
+    local node_bin
+
+    [[ -f "$package_json" ]] || return 0
+    [[ -f "${DISCOURSE_BASE_DIR}/script/assemble_ember_build.rb" ]] && return 0
+    node_bin="$(command -v node || echo "${BITNAMI_ROOT_DIR}/node/bin/node")"
+    "$node_bin" -e '
+const fs = require("fs");
+const file = process.argv[1];
+const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+if ("packageManager" in pkg) {
+  delete pkg.packageManager;
+  fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
+}
+' "$package_json"
+}
+
+########################
 # Wait until the database is accessible with the currently-known credentials
 # Globals:
 #   *
@@ -350,6 +465,8 @@ discourse_bundle_execute_print_output() {
     am_i_root && cmd=("run_as_user" "$DISCOURSE_DAEMON_USER" "${cmd[@]}")
     (
         export RAILS_ENV="$DISCOURSE_ENV"
+        # Discourse only reads its settings from DISCOURSE_* environment variables
+        discourse_export_conf_env
         cd "$DISCOURSE_BASE_DIR" || false
         "${cmd[@]}"
     )
