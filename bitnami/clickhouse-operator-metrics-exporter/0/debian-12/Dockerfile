@@ -17,7 +17,7 @@ RUN --mount=type=secret,id=downloads_url,env=SECRET_DOWNLOADS_URL \
     DOWNLOADS_URL=${SECRET_DOWNLOADS_URL:-${DOWNLOADS_URL}} ; \
     mkdir -p /tmp/bitnami/pkg/cache/ ; cd /tmp/bitnami/pkg/cache/ || exit 1 ; \
     COMPONENTS=( \
-      "clickhouse-operator-metrics-exporter-0.27.4-4-linux-${OS_ARCH}-debian-12" \
+      "clickhouse-operator-metrics-exporter-0.28.0-0-linux-${OS_ARCH}-debian-12" \
     ) ; \
     for COMPONENT in "${COMPONENTS[@]}"; do \
       if [ ! -f "${COMPONENT}.tar.gz" ]; then \
@@ -40,18 +40,18 @@ ARG TARGETARCH
 ENV OS_ARCH="${TARGETARCH:-amd64}"
 
 LABEL org.opencontainers.image.base.name="scratch" \
-      org.opencontainers.image.created="2026-11-11T00:00:28Z" \
+      org.opencontainers.image.created="2026-12-08T09:54:20Z" \
       org.opencontainers.image.description="Application packaged by Broadcom, Inc." \
       org.opencontainers.image.title="clickhouse-operator-metrics-exporter" \
       org.opencontainers.image.vendor="Broadcom, Inc." \
-      org.opencontainers.image.version="0.27.4"
+      org.opencontainers.image.version="0.28.0"
 
 COPY rootfs /
 COPY --from=builder /opt/bitnami/clickhouse-operator-metrics-exporter /opt/bitnami/clickhouse-operator-metrics-exporter
 
-ENV APP_VERSION="0.27.4" \
+ENV APP_VERSION="0.28.0" \
     BITNAMI_APP_NAME="clickhouse-operator-metrics-exporter" \
-    IMAGE_REVISION="3" \
+    IMAGE_REVISION="0" \
     PATH="/opt/bitnami/clickhouse-operator-metrics-exporter/bin:$PATH"
 
 USER 1001
