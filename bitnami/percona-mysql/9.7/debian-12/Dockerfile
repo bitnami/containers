@@ -7,13 +7,13 @@ ARG DOWNLOADS_URL="https://downloads.bitnami.com/files/stacksmith"
 ARG TARGETARCH
 
 LABEL org.opencontainers.image.base.name="docker.io/bitnami/minideb:bookworm" \
-      org.opencontainers.image.created="2026-11-30T22:14:33Z" \
+      org.opencontainers.image.created="2026-12-09T19:40:46Z" \
       org.opencontainers.image.description="Application packaged by Broadcom, Inc." \
       org.opencontainers.image.documentation="https://github.com/bitnami/containers/tree/main/bitnami/percona-mysql/README.md" \
       org.opencontainers.image.source="https://github.com/bitnami/containers/tree/main/bitnami/percona-mysql" \
       org.opencontainers.image.title="percona-mysql" \
       org.opencontainers.image.vendor="Broadcom, Inc." \
-      org.opencontainers.image.version="9.7.2-3"
+      org.opencontainers.image.version="9.7.4-4"
 
 ENV HOME="/" \
     OS_ARCH="${TARGETARCH:-amd64}" \
@@ -29,8 +29,8 @@ RUN --mount=type=secret,id=downloads_url,env=SECRET_DOWNLOADS_URL \
     mkdir -p /tmp/bitnami/pkg/cache/ ; cd /tmp/bitnami/pkg/cache/ || exit 1 ; \
     COMPONENTS=( \
       "mysql-shell-9.7.1-0-linux-${OS_ARCH}-debian-12" \
-      "ini-file-1.4.10-8-linux-${OS_ARCH}-debian-12" \
-      "percona-mysql-9.7.2-3-0-linux-${OS_ARCH}-debian-12" \
+      "ini-file-1.4.10-9-linux-${OS_ARCH}-debian-12" \
+      "percona-mysql-9.7.4-4-0-linux-${OS_ARCH}-debian-12" \
     ) ; \
     for COMPONENT in "${COMPONENTS[@]}"; do \
       if [ ! -f "${COMPONENT}.tar.gz" ]; then \
@@ -50,9 +50,9 @@ RUN uninstall_packages curl
 
 COPY rootfs /
 RUN /opt/bitnami/scripts/mysql/postunpack.sh
-ENV APP_VERSION="9.7.2-3" \
+ENV APP_VERSION="9.7.4-4" \
     BITNAMI_APP_NAME="percona-mysql" \
-    IMAGE_REVISION="3" \
+    IMAGE_REVISION="1" \
     LD_LIBRARY_PATH="/opt/bitnami/mysql/lib/private/:/opt/bitnami/mysql/lib/mysqlsh/:/opt/bitnami/mysql/lib/mysqlrouter/private/" \
     MYSQL_HOME="/opt/bitnami/mysql/conf" \
     PATH="/opt/bitnami/mysql/bin:/opt/bitnami/common/bin:/opt/bitnami/mysql/sbin:$PATH"
