@@ -7,7 +7,7 @@ ARG DOWNLOADS_URL="https://downloads.bitnami.com/files/stacksmith"
 ARG TARGETARCH
 
 LABEL org.opencontainers.image.base.name="docker.io/bitnami/minideb:bookworm" \
-      org.opencontainers.image.created="2026-11-30T19:29:32Z" \
+      org.opencontainers.image.created="2026-12-09T02:53:39Z" \
       org.opencontainers.image.description="Application packaged by Broadcom, Inc." \
       org.opencontainers.image.documentation="https://github.com/bitnami/containers/tree/main/bitnami/gitea/README.md" \
       org.opencontainers.image.source="https://github.com/bitnami/containers/tree/main/bitnami/gitea" \
@@ -32,7 +32,7 @@ RUN --mount=type=secret,id=downloads_url,env=SECRET_DOWNLOADS_URL \
       "wait-for-port-1.0.11-6-linux-${OS_ARCH}-debian-12" \
       "render-template-1.0.10-7-linux-${OS_ARCH}-debian-12" \
       "ini-file-1.4.10-8-linux-${OS_ARCH}-debian-12" \
-      "gitea-28.4.0-0-linux-${OS_ARCH}-debian-12" \
+      "gitea-28.4.0-1-linux-${OS_ARCH}-debian-12" \
     ) ; \
     for COMPONENT in "${COMPONENTS[@]}"; do \
       if [ ! -f "${COMPONENT}.tar.gz" ]; then \
@@ -52,7 +52,7 @@ COPY rootfs /
 RUN /opt/bitnami/scripts/gitea/postunpack.sh
 ENV APP_VERSION="28.4.0" \
     BITNAMI_APP_NAME="gitea" \
-    IMAGE_REVISION="2" \
+    IMAGE_REVISION="3" \
     NSS_WRAPPER_LIB="/opt/bitnami/common/lib/libnss_wrapper.so" \
     PATH="/opt/bitnami/common/bin:/opt/bitnami/gitea/bin:$PATH"
 
