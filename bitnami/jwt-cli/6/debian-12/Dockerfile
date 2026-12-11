@@ -7,7 +7,7 @@ ARG DOWNLOADS_URL="https://downloads.bitnami.com/files/stacksmith"
 ARG TARGETARCH
 
 LABEL org.opencontainers.image.base.name="docker.io/bitnami/minideb:bookworm" \
-      org.opencontainers.image.created="2026-11-30T20:34:42Z" \
+      org.opencontainers.image.created="2026-12-11T09:28:38Z" \
       org.opencontainers.image.description="Application packaged by Broadcom, Inc." \
       org.opencontainers.image.documentation="https://github.com/bitnami/containers/tree/main/bitnami/jwt-cli/README.md" \
       org.opencontainers.image.source="https://github.com/bitnami/containers/tree/main/bitnami/jwt-cli" \
@@ -47,7 +47,7 @@ RUN uninstall_packages curl
 
 ENV APP_VERSION="6.2.0" \
     BITNAMI_APP_NAME="jwt-cli" \
-    IMAGE_REVISION="42" \
+    IMAGE_REVISION="43" \
     PATH="/opt/bitnami/jwt-cli/bin:$PATH"
 
 USER 1001
