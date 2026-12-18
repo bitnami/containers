@@ -560,7 +560,7 @@ pg_basebackup_options='$waldir_option'
 repmgrd_pid_file='${REPMGR_PID_FILE}'
 EOF
 
-   if is_boolean_yes "$REPMGR_FENCE_OLD_PRIMARY"; then
+    if is_boolean_yes "$REPMGR_FENCE_OLD_PRIMARY"; then
         cat <<EOF >>"${REPMGR_CONF_FILE}.tmp"
 child_nodes_disconnect_command='/bin/bash -c ". /opt/bitnami/scripts/libpostgresql.sh && . /opt/bitnami/scripts/postgresql-env.sh && postgresql_stop && kill -TERM 1"'
 EOF
@@ -579,27 +579,13 @@ EOF
 child_nodes_disconnect_timeout=${REPMGR_CHILD_NODES_DISCONNECT_TIMEOUT}
 EOF
         fi
-    fi
-
-    if [[ "$REPMGR_FENCE_OLD_PRIMARY" == "true" ]]; then
+    elif [[ "${REPMGR_CHILD_NODES_CHECK_INTERVAL:-}" =~ ^[1-9][0-9]{0,8}$ ]]; then
+        # repmgrd on the primary uses this interval to raise child node events, also when fencing is disabled
         cat <<EOF >>"${REPMGR_CONF_FILE}.tmp"
-child_nodes_disconnect_command='/bin/bash -c ". /opt/bitnami/scripts/libpostgresql.sh && . /opt/bitnami/scripts/postgresql-env.sh && postgresql_stop && kill -TERM 1"'
-EOF
-        if [[ -v REPMGR_CHILD_NODES_CHECK_INTERVAL ]]; then
-            cat <<EOF >>"${REPMGR_CONF_FILE}.tmp"
 child_nodes_check_interval=${REPMGR_CHILD_NODES_CHECK_INTERVAL}
 EOF
-        fi
-        if [[ -v REPMGR_CHILD_NODES_CONNECTED_MIN_COUNT ]]; then
-            cat <<EOF >>"${REPMGR_CONF_FILE}.tmp"
-child_nodes_connected_min_count=${REPMGR_CHILD_NODES_CONNECTED_MIN_COUNT}
-EOF
-        fi
-        if [[ -v REPMGR_CHILD_NODES_DISCONNECT_TIMEOUT ]]; then
-            cat <<EOF >>"${REPMGR_CONF_FILE}.tmp"
-child_nodes_disconnect_timeout=${REPMGR_CHILD_NODES_DISCONNECT_TIMEOUT}
-EOF
-        fi
+    elif [[ -n "${REPMGR_CHILD_NODES_CHECK_INTERVAL:-}" ]]; then
+        warn "REPMGR_CHILD_NODES_CHECK_INTERVAL must be an integer equal to or greater than 1. Ignoring the value '${REPMGR_CHILD_NODES_CHECK_INTERVAL}'."
     fi
 
     if [[ -f "${REPMGR_MOUNTED_CONF_DIR}/repmgr.conf" ]]; then
