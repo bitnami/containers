@@ -17,7 +17,7 @@ RUN --mount=type=secret,id=downloads_url,env=SECRET_DOWNLOADS_URL \
     DOWNLOADS_URL=${SECRET_DOWNLOADS_URL:-${DOWNLOADS_URL}} ; \
     mkdir -p /tmp/bitnami/pkg/cache/ ; cd /tmp/bitnami/pkg/cache/ || exit 1 ; \
     COMPONENTS=( \
-      "cloudnative-pg-1.30.2-0-linux-${OS_ARCH}-debian-12" \
+      "cloudnative-pg-1.30.3-0-linux-${OS_ARCH}-debian-12" \
     ) ; \
     for COMPONENT in "${COMPONENTS[@]}"; do \
       if [ ! -f "${COMPONENT}.tar.gz" ]; then \
@@ -40,11 +40,11 @@ ARG TARGETARCH
 ENV OS_ARCH="${TARGETARCH:-amd64}"
 
 LABEL org.opencontainers.image.base.name="scratch" \
-      org.opencontainers.image.created="2026-11-17T12:39:29Z" \
+      org.opencontainers.image.created="2026-12-10T11:47:15Z" \
       org.opencontainers.image.description="Application packaged by Broadcom, Inc." \
       org.opencontainers.image.title="cloudnative-pg" \
       org.opencontainers.image.vendor="Broadcom, Inc." \
-      org.opencontainers.image.version="1.30.2"
+      org.opencontainers.image.version="1.30.3"
 
 COPY rootfs /
 COPY --from=builder /opt/bitnami/cloudnative-pg/manager /manager
@@ -52,7 +52,7 @@ COPY --from=builder /opt/bitnami/cloudnative-pg/bin /operator
 COPY --from=builder /opt/bitnami/cloudnative-pg/.spdx-cloudnative-pg.spdx /opt/bitnami/cloudnative-pg/.spdx-cloudnative-pg.spdx
 COPY --from=builder /opt/bitnami/cloudnative-pg/licenses /opt/bitnami/cloudnative-pg/licenses
 
-ENV APP_VERSION="1.30.2" \
+ENV APP_VERSION="1.30.3" \
     BITNAMI_APP_NAME="cloudnative-pg" \
     IMAGE_REVISION="0" \
     PATH="/operator:$PATH"
