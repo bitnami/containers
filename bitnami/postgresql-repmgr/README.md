@@ -180,17 +180,17 @@ The following tables list the main variables you can set.
 | `REPMGR_PRIMARY_HOST`                      | Replication Manager cluster primary node                                                             | `nil`                                   |
 | `REPMGR_PRIMARY_PORT`                      | Replication Manager cluster primary node port                                                        | `5432`                                  |
 | `REPMGR_USE_REPLICATION_SLOTS`             | Replication Manager replication slots                                                                | `1`                                     |
-| `REPMGR_MASTER_RESPONSE_TIMEOUT`           | Time (in seconds) to wait for the master to reply                                                    | `20`                                    |
+| `REPMGR_MASTER_RESPONSE_TIMEOUT`           | Sets repmgr `async_query_timeout` (seconds). Only used by repmgrd when `connection_check_type` is `query`; with the default `ping` check it has no effect | `20`                                    |
 | `REPMGR_PRIMARY_VISIBILITY_CONSENSUS`      | Replication Manager flag to enable consult each other to build a quorum                              | `false`                                 |
 | `REPMGR_MONITORING_HISTORY`                | Replication Manager flag to enable monitoring history                                                | `no`                                    |
 | `REPMGR_MONITOR_INTERVAL_SECS`             | Replication Manager interval at which to write monitoring data                                       | `2`                                     |
 | `REPMGR_DEGRADED_MONITORING_TIMEOUT`       | Replication Manager degraded monitoring timeout                                                      | `5`                                     |
 | `REPMGR_UPGRADE_EXTENSION`                 | Replication Manager upgrade extension                                                                | `no`                                    |
-| `REPMGR_FENCE_OLD_PRIMARY`                 | Replication Manager fence old primary                                                                | `no`                                    |
+| `REPMGR_FENCE_OLD_PRIMARY`                 | Stop PostgreSQL on a primary that has lost its standbys (writes `child_nodes_disconnect_command`)    | `no`                                    |
 | `REPMGR_FAILOVER`                          | Replication failover mode                                                                            | `automatic`                             |
-| `REPMGR_CHILD_NODES_CHECK_INTERVAL`        | Replication Manager time interval to check nodes                                                     | `5`                                     |
-| `REPMGR_CHILD_NODES_CONNECTED_MIN_COUNT`   | Replication Manager minimal connected nodes                                                          | `1`                                     |
-| `REPMGR_CHILD_NODES_DISCONNECT_TIMEOUT`    | Replication Manager disconnected nodes timeout                                                       | `30`                                    |
+| `REPMGR_CHILD_NODES_CHECK_INTERVAL`        | Interval (seconds, 1 or greater) at which repmgrd on the primary checks for attached standbys        | `5`                                     |
+| `REPMGR_CHILD_NODES_CONNECTED_MIN_COUNT`   | Minimum number of attached standbys; only applied when `REPMGR_FENCE_OLD_PRIMARY` is enabled         | `1`                                     |
+| `REPMGR_CHILD_NODES_DISCONNECT_TIMEOUT`    | Seconds between a standby disconnecting and the fencing command running; only applied when `REPMGR_FENCE_OLD_PRIMARY` is enabled | `30`                                    |
 | `REPMGR_SSH_OPTIONS`                       | Replication Manager SSH options                                                                      | `-o StrictHostKeyChecking=accept-new`   |
 | `REPMGR_SWITCH_ROLE`                       | Flag to switch current node role                                                                     | `no`                                    |
 | `REPMGR_CURRENT_PRIMARY_HOST`              | Current primary host                                                                                 | `nil`                                   |
