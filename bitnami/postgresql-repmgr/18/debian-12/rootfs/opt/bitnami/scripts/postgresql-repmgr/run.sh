@@ -23,8 +23,28 @@ readonly repmgr_cmd=$(command -v repmgrd)
 
 postgresql_start_bg true
 info "** Starting repmgrd **"
+
+# repmgrd runs as a child of this script. The script stays as PID 1, so that it can
+# shut PostgreSQL down cleanly when the container is asked to stop.
+stop_services() {
+    info "Stop request received, stopping repmgrd and PostgreSQL..."
+    kill -TERM "$repmgr_pid" 2>/dev/null || true
+    wait "$repmgr_pid" 2>/dev/null || true
+    postgresql_stop || true
+    exit 0
+}
+
 if am_i_root; then
-    exec_as_user "$POSTGRESQL_DAEMON_USER" "$repmgr_cmd" "${repmgr_flags[@]}"
+    exec_as_user "$POSTGRESQL_DAEMON_USER" "$repmgr_cmd" "${repmgr_flags[@]}" &
 else
-    exec "$repmgr_cmd" "${repmgr_flags[@]}"
+    "$repmgr_cmd" "${repmgr_flags[@]}" &
 fi
+repmgr_pid=$!
+trap stop_services TERM INT
+
+# If repmgrd ends by itself, PostgreSQL is stopped as well and the container ends
+# with the exit code of repmgrd, as it did with "exec".
+status=0
+wait "$repmgr_pid" || status=$?
+postgresql_stop || true
+exit "$status"
